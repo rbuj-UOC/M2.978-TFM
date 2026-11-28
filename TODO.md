@@ -9,6 +9,7 @@
 
 ## Tareas pendientes
 
+- [ ] La variable objetivo en regresión tiene muchos valores vacíos. ¿Inferencia?
 - [ ] En el análisis de la relación entre fallos y mantenimientos, veo que has corregido el criterio temporal. Sin embargo, en el código sigues realizando el cruce únicamente por identificador de máquina (machineID). Deberías comprobar también que el componente que ha fallado coincide con el componente sustituido.
 - [ ] Me llama la atención que los 16 fallos sin mantenimiento asociado se produzcan exactamente en la misma fecha y hora (02/01/2015 a las 03:00). Intenta averiguar a qué puede deberse esta circunstancia antes de decidir cómo tratar estos registros.
 - [ ] Incluye al final del apartado 3.2 una breve síntesis de las principales conclusiones del análisis exploratorio y de cómo estas se trasladarán a la fase de ingeniería de características.

@@ -17,10 +17,14 @@ dependencies:
   - pycodestyle
   - seaborn
   - tabulate
+  - tqdm
   - pip:
       - tensorflow==2.19.*
       - keras==3.10.*
+      - keras-tuner
       - torch
+      - torchaudio
       - torchvision
       - torchsummary
+      - skillsnetwork
       - pycodestyle_magic

@@ -822,21 +822,21 @@ anomalías de forma fiable sin depender de grandes volúmenes de datos previamen
 
 La necesidad de modelar secuencias temporales cada vez más complejas y capturar dependencias a largo plazo ha impulsado
 la transición del mantenimiento predictivo hacia el paradigma introducido por el artículo \textit{Attention Is All You Need}\cite{vaswani2017attention_neurips}.
-La integración de mecanismos de atención a través de arquitecturas \gls{transformer} ha supuesto un salto cualitativo
-respecto a las redes recurrentes y convolucionales, al permitir que el modelo pondere dinámicamente la relevancia de los
-diferentes instantes temporales en las señales sensoriales, extrayendo patrones de degradación sutiles con una alta
-precisión.
+La atención permite modelar dependencias entre instantes de una secuencia, aunque su utilidad depende de la cantidad y
+calidad de los datos, de la longitud de contexto y de una comparación experimental adecuada con modelos más sencillos.
+Por ello, en este trabajo el uso de \gls{transformer} se plantea como una alternativa que debe evaluarse frente a
+\gls{RandomForest}, métodos lineales y modelos de boosting, no como una garantía de mayor precisión.
 
 Enmarcado en esta evolución metodológica, el presente trabajo analiza un flujo reproducible basado en el conjunto de
 datos Microsoft Azure Predictive Maintenance \cite{biswas_microsoft_azure_predictive_maintenance}. Se lleva a cabo la
 preparación temporal de los datos, la ingeniería de características y la comparación de diversos algoritmos orientados a
 dos objetivos complementarios: la detección de fallos en una ventana de tiempo y la estimación de la vida útil restante
-(\gls{rul}). Como aportación principal, se propone optimizar una arquitectura \gls{transformer} multitarea \cite{liu2026transformer}
-sustituyendo su capa de calibración lineal por un cabezal fundamentado en el análisis de supervivencia. De este modo, en
-lugar de predecir un único valor continuo para la \gls{rul}, el cabezal genera los parámetros de una distribución de
-probabilidad temporal, como la \gls{weibull} \cite{maragallcambra2018}, o bien probabilidades de riesgo discretas para
-diferentes intervalos. Esta adaptación no solo incrementa la robustez estadística de las estimaciones, sino que mejora
-notablemente la interpretabilidad de la red Transformer en el diagnóstico industrial.
+(\gls{rul}). La implementación compara dos modelos \gls{transformer} independientes
+—uno para clasificación multietiqueta y otro para regresión multisalida— con modelos de referencia clásicos. La
+implementación no incluye un codificador multitarea compartido ni un cabezal de supervivencia; estos enfoques se
+consideran líneas de trabajo futuro, no contribuciones experimentales de este TFM. La contribución aplicada consiste
+en construir una evaluación temporal reproducible y analizar si el mayor coste del \gls{transformer} se traduce en una
+mejora medible frente a las referencias.
 
 \subsection{Tabla Resumen}
 
@@ -2008,48 +2008,223 @@ mientras que 16 carecen de un mantenimiento correctivo dentro de dicha ventana t
 
 \subsection{Limpieza de los datos}
 
+Los registros se ordenan por máquina y marca temporal antes de construir las secuencias. La telemetría del conjunto
+analizado tiene frecuencia horaria; los eventos de error, mantenimiento y fallo se alinean con ella conservando la
+identidad de la máquina. Las transformaciones exploratorias que interpolan series para dibujar descomposiciones
+estacionales no forman parte de las entradas de los modelos.
+
 \subsection{Transformación de los datos}
+
+La tabla de modelado combina las lecturas de sensores con la antigüedad y el modelo de la máquina, el tiempo transcurrido
+desde los últimos eventos de mantenimiento y error, e indicadores que distinguen la ausencia de dichos eventos. La RUL
+se define como el tiempo, en días, desde el instante de observación hasta el siguiente fallo del componente. Cuando no
+hay un fallo observado que permita calcularla, la etiqueta se trata como censurada y se excluye de la pérdida y de las
+métricas mediante una máscara. Para clasificación, la etiqueta indica si el fallo ocurre dentro de los siete días
+siguientes.
+
+Las fechas del siguiente fallo y las variables ``hours\_to\_next\_failure'' se utilizan exclusivamente para crear
+etiquetas y máscaras: no se incluyen en \texttt{feature\_columns}. El código comprueba esta separación para detectar una
+posible fuga de información del objetivo a las entradas.
 
 \subsection{Escalado de los datos}
 
+La partición se realiza cronológicamente antes de estimar las estadísticas de preprocesamiento. Las medianas de
+imputación y los parámetros de \texttt{StandardScaler} se ajustan solo con filas anteriores al límite de entrenamiento;
+validación y prueba se transforman con esos mismos parámetros. La RUL se estandariza por componente utilizando
+únicamente etiquetas observadas en entrenamiento y se devuelve a días para su evaluación. Las predicciones de RUL
+negativas se limitan a cero en la inferencia y en las métricas.
+
 \section{Feature Engineering}
+
+Cada ejemplo supervisado termina en una hora concreta y contiene las últimas 24 observaciones horarias de una misma
+máquina. Los offsets de la ventana se aplican después de ordenar los registros por máquina y tiempo, y los primeros
+instantes de cada máquina se excluyen si no disponen de contexto suficiente. Las variables de telemetría y las de
+recencia permiten combinar estado operativo reciente con información de mantenimiento y errores. La ablación opcional
+del notebook compara contextos de 24, 72 y 168 horas con los mismos hiperparámetros; la selección se realiza por MAE de
+validación, sin utilizar el conjunto de prueba.
 
 \section{Modelado}
 
 \subsection{Selección de modelos}
 
+Se comparan regresores lineales, Random Forest, HistGradientBoosting, LinearSVR y un Transformer para la estimación de
+RUL. Para clasificación y regresión se construyen Transformers independientes; por tanto, no se comparten parámetros ni
+se realiza entrenamiento multitarea. La arquitectura de regresión proyecta las variables a una dimensión latente,
+añade embeddings posicionales aprendibles, aplica bloques de autoatención y feed-forward con conexiones residuales,
+normalización y dropout, y agrega la secuencia mediante \texttt{GlobalAveragePooling1D} antes del cabezal lineal. La
+ventana completa es histórica respecto al instante de predicción, por lo que la atención no causal entre sus pasos no
+incorpora observaciones posteriores a dicho instante.
+
 \subsection{Definición de indicadores de precisión}
+
+La MAE en días es el criterio principal porque expresa directamente el error típico de planificación y es menos sensible
+a valores extremos que la RMSE. Se informan también RMSE, sMAPE y $R^2$: la primera penaliza más los errores grandes; la
+sMAPE evita la división inestable de MAPE cuando la RUL real se aproxima a cero; y un $R^2$ negativo indica que las
+predicciones son peores que el predictor constante basado en la media del conjunto evaluado. Se separan además los
+errores de sobreestimación de RUL (predicción tardía, potencialmente más peligrosa) y de subestimación (predicción
+temprana), sin imponer una razón de costes arbitraria que no haya sido acordada con responsables de mantenimiento.
+
+El notebook calcula asimismo intervalos empíricos del 90\,\% a partir de residuos absolutos de validación y evalúa su
+cobertura y anchura en prueba. Esta calibración no utiliza las etiquetas de prueba; sin embargo, el solapamiento de
+ventanas horarias introduce dependencia y rompe el supuesto de intercambiabilidad requerido para una garantía formal de
+cobertura conformal. En consecuencia, los intervalos deben interpretarse como una estimación empírica y no como una
+garantía de cobertura.
 
 \subsection{Definición de periodos de entrenamiento y validación}
 
+Los días únicos se ordenan y se asignan a tres periodos contiguos: aproximadamente 70\,\% para entrenamiento, 15\,\%
+para validación y 15\,\% para prueba. No se realiza una partición aleatoria de las horas. En clasificación, se excluyen
+los ejemplos cuyo horizonte de siete días atraviesa el límite del periodo o el final de la telemetría. En regresión,
+solo se usa una etiqueta si la fecha de fallo que la define pertenece al periodo correspondiente; las etiquetas sin
+fallo observado permanecen enmascaradas. Las ventanas pueden compartir horas históricas, pero nunca cruzan de una
+máquina a otra y solo incluyen registros anteriores al endpoint.
+
 \subsection{Elección de hiperparámetros}
+
+Keras Tuner explora dimensión de embedding, número de cabezas y capas, dimensión feed-forward, dropout, tasa de
+aprendizaje y weight decay. El modelo de regresión conserva la pérdida cuadrática media ponderada por las máscaras, y
+la búsqueda forzada minimiza \texttt{val\_mae\_days}, coherente con el criterio principal de evaluación. Si se carga un
+JSON producido por una búsqueda anterior con otro objetivo, se debe activar la variable de sintonización forzada para
+renovar esa selección. La ablación de ventanas mantiene fijos los hiperparámetros seleccionados para aislar el efecto
+del contexto; sus resultados deben escogerse por validación, nunca por el conjunto de prueba.
 
 \section{Evaluación}
 
 \subsection{Resultados de precisión obtenidos}
 
+La ejecución guardada del notebook para la ventana de 24 horas muestra errores elevados en la regresión Transformer.
+La siguiente tabla resume las métricas macro por componente en prueba; se conserva el sentido de cada métrica y no se
+presentan como estimaciones de rendimiento en maquinaria real, dado el carácter sintético del conjunto.
+
+\begin{table}[H]
+  \centering
+  \caption{Resultados macro de regresión RUL en el conjunto de prueba (ejecución guardada)}
+  \label{tab:rul_test_results}
+  \begin{tabular}{lrrrrr}
+    \hline
+    Modelo & MAE (días) & RMSE (días) & sMAPE (\%) & $R^2$ & Sobreestimación (\%) \\
+    \hline
+    HistGradientBoosting & 18.116 & 22.548 & 79.738 & -2.312 & 81.4 \\
+    LinearSVR             & 18.661 & 22.115 & 87.386 & -2.077 & 75.4 \\
+    Transformer (Keras)   & 20.555 & 24.817 & 93.961 & -2.988 & 72.7 \\
+    RandomForest          & 20.795 & 29.039 & 75.596 & -4.525 & 76.7 \\
+    LinearRegression      & 22.438 & 26.376 & 90.020 & -3.327 & 83.3 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Por componente, el Transformer obtiene MAE de 17.853, 16.382, 17.902 y 30.084 días para \texttt{comp1}--\texttt{comp4},
+respectivamente. La cuarta componente concentra el mayor error y el $R^2$ más desfavorable (-6.013), lo que apunta a
+heterogeneidad entre componentes que el promedio macro oculta. La versión revisada del notebook calcula intervalos
+empíricos calibrados en validación y evalúa su cobertura en prueba. Como no se han regenerado las salidas de esa
+versión, sus valores no se incluyen como resultados definitivos en esta memoria.
+
 \subsection{Comparación de los resultados obtenidos de los distintos modelos}
 
+HistGradientBoosting alcanza la menor MAE macro (18.116 días), mientras que la MAE del Transformer es 20.555 días,
+aproximadamente un 13.5\,\% superior a la del mejor regresor de referencia. LinearSVR presenta la menor RMSE
+(22.115 días) y RandomForest la menor sMAPE (75.596\,\%); no existe, por tanto, un ganador simultáneo para todos los
+criterios. Como la selección se define por MAE, el resultado principal favorece a HistGradientBoosting, no al
+Transformer.
+
+Todos los $R^2$ de la tabla son negativos y entre el 72.7\,\% y el 83.3\,\% de las predicciones sobreestiman la RUL.
+Estos datos no respaldan una conclusión de precisión suficiente para la planificación operativa: una sobreestimación
+puede retrasar una intervención, mientras que los errores tempranos pueden generar mantenimiento innecesario. La MAE
+condicionada por dirección que calcula el notebook permite distinguir ambos casos, pero la ponderación económica de cada
+uno requiere costes definidos por el dominio.
+
+\subsection{Ablación de la ventana histórica}
+
+La ablación opcional del notebook mantiene fijos los hiperparámetros del Transformer y compara las ventanas únicamente
+con métricas de validación. La tabla muestra los resultados de la ejecución guardada, ordenados por MAE; el número de
+candidatos corresponde a endpoints de entrenamiento elegibles antes de aplicar el límite de 60\,000 ventanas por
+entrenamiento. Los tiempos son los medidos en esta ejecución y pueden variar según el hardware.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Ablación de la ventana histórica del Transformer de regresión en validación}
+  \label{tab:rul_window_ablation}
+  \begin{tabular}{rrrrrrr}
+    \hline
+    Ventana (h) & Candidatos train & MAE (días) & RMSE (días) & sMAPE (\%) & $R^2$ & Tiempo (s) \\
+    \hline
+    24  & 498\,940 & 18.575 & 23.707 & 84.755 & -2.627 & 34.427 \\
+    168 & 484\,828 & 21.155 & 25.674 & 93.389 & -3.090 & 341.581 \\
+    72  & 494\,236 & 21.753 & 26.599 & 90.278 & -3.458 & 102.895 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+La ventana de 24 horas obtiene la menor MAE de validación (18.575 días). Ampliarla a 72 horas eleva la MAE un 17.1\,\%
+y a 168 horas un 13.9\,\%; aunque 168 horas supera a 72 horas, ninguna ventana larga mejora el resultado de 24 horas.
+Además, el entrenamiento tarda aproximadamente 3.0 veces más con 72 horas y 9.9 veces más con 168 horas que con 24
+horas. Los $R^2$ negativos en las tres configuraciones indican que el ajuste sigue siendo débil en validación. Esta
+ablación no calcula métricas de prueba para cada ventana, por lo que sus resultados sirven para seleccionar contexto,
+no para afirmar una mejora de generalización.
+
 \subsection{Conclusiones de los resultados obtenidos}
+
+En la ejecución disponible, los regresores clásicos igualan o superan al Transformer en la métrica prioritaria de MAE.
+La mayor complejidad de atención no aporta una ventaja demostrada con la configuración de 24 horas y estos datos. Los
+resultados justifican mantener un baseline sencillo como referencia obligatoria y no presentar el Transformer como
+superior por su arquitectura. La ablación selecciona 24 horas por su menor MAE de validación y su menor coste frente a
+las ventanas más largas; esta selección no modifica la conclusión de que HistGradientBoosting supera al Transformer en
+la evaluación de prueba disponible.
 
 \section{Impacto de la mejora del algoritmo}
 
 \subsection{Impacto sobre los proyectos}
 
+El flujo reproducible facilita comparar alertas y estimaciones de RUL en una partición temporal común. Sin embargo, las
+métricas disponibles no demuestran todavía una mejora del Transformer sobre los baselines ni validan su transferencia
+a una instalación industrial real.
+
 \subsection{Impacto sobre la productividad}
+
+No se cuantifica un aumento de productividad ni una reducción de costes: para ello se necesitarían costes de parada,
+intervención, falsas alarmas y fallos no detectados, además de una validación con responsables de mantenimiento. La tasa
+de sobreestimación observada aconseja no usar estas predicciones de forma autónoma para aplazar intervenciones.
 
 \chapter{Conclusiones}
 
 \section{Logro de los objetivos}
 
+Se ha desarrollado un flujo de clasificación y regresión temporal con datos horarios de telemetría, etiquetas derivadas
+de eventos y evaluación cronológica. El objetivo de estimar RUL se cumple como experimento reproducible, pero no como
+solución de precisión operativa: en la ejecución disponible, la MAE del Transformer supera a la de HistGradientBoosting
+y el $R^2$ del Transformer es negativo en todos los componentes.
+
 \section{Contribución principal al estado del arte}
+
+La contribución es una comparación aplicada de modelos sobre un conjunto de mantenimiento predictivo sintético, con
+separación temporal, máscaras para etiquetas de RUL no observadas y métricas interpretables en días. No se propone ni
+evalúa una nueva arquitectura multitarea o de supervivencia; atribuir esas contribuciones excedería la implementación
+y la evidencia experimental de este trabajo.
 
 \section{Seguimiento de la planificación y metodología}
 
+La metodología establece un conjunto de prueba temporal separado y estima imputación y escalado solo con entrenamiento.
+La selección de hiperparámetros de regresión se orienta a MAE de validación, y el análisis de incertidumbre usa residuos
+de validación, sin calibrar sobre prueba. Las ejecuciones finales deben regenerarse después de activar las nuevas
+métricas; la ablación ya ejecutada selecciona la ventana de 24 horas exclusivamente por su MAE de validación.
+
 \section{Limitaciones del trabajo}
+
+El conjunto es sintético, cubre un periodo limitado y contiene un número reducido de máquinas; no representa toda la
+variabilidad de una planta industrial. Las etiquetas de RUL dependen de fallos observados y la censura puede sesgar la
+población evaluable. Las ventanas horarias solapadas reducen la independencia efectiva de las observaciones, por lo que
+las métricas agregadas no sustituyen intervalos de confianza agrupados por máquina ni validación de origen rodante.
+Además, el rendimiento de RUL es débil según los $R^2$ negativos y la frecuente sobreestimación. La ablación de ventanas
+se limita a métricas de validación y no proporciona una evaluación de prueba independiente para cada contexto.
 
 \section{Líneas de trabajo futuro}
 
+Como trabajo futuro se propone repetir la ablación con varias semillas y particiones de origen rodante para medir la
+estabilidad de la selección de ventana; calibrar intervalos de predicción con métodos que respeten la dependencia
+temporal; y estudiar una pérdida asimétrica cuya razón de costes se acuerde con expertos de mantenimiento. También
+conviene comparar modelos de supervivencia que representen explícitamente la censura con la regresión actual y validar
+el sistema en datos reales antes de formular recomendaciones operativas.
 \newpage
 
 % 3. Mostrar los listados al final del documento
