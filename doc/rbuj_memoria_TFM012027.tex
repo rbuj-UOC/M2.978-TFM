@@ -22,7 +22,7 @@
 \title{Estimación de vida útil y predicción de fallos mediante aprendizaje automático y datos de sensores IoT}
 \titcrt{Mantenimiento predictivo industrial} %Título corto que aparecerá a la cabecera
 \author{Robert Antoni Buj Gelonch}
-\date{15 de diciembre de 2026}
+\date{5 de enero de 2027}
 
 
 \nomPDC{Lorena Polo Navarro}
@@ -45,14 +45,22 @@
 Este trabajo de fin de máster se enmarca en el ámbito del mantenimiento predictivo industrial, abordando el reto de
 anticipar los fallos de la maquinaria mediante el análisis de datos históricos generados por sensores \gls{iot}
 (Microsoft Predictive Maintenance Dataset). El objetivo principal es optimizar la planificación del mantenimiento y
-minimizar el tiempo de inactividad imprevisto en entornos de fabricación inteligente. Para ello, la metodología sigue el
-estándar \gls{crisp-dm}, combinando el análisis exploratorio de datos, la ingeniería avanzada de características y el
-desarrollo de modelos de aprendizaje automático desde dos perspectivas complementarias: la estimación de la vida útil
-restante (\gls{rul}) mediante algoritmos de regresión y la predicción de fallos críticos en ventanas temporales
-específicas mediante clasificación. Como resultados, el estudio evalúa y compara el rendimiento predictivo de diferentes
-arquitecturas algorítmicas, respaldado por una rigurosa revisión del estado del arte en técnicas de previsión
-industrial. Las conclusiones subrayan la viabilidad de integrar soluciones basadas en aprendizaje automático para
-transformar las estrategias de mantenimiento reactivo en modelos proactivos y eficientes.
+minimizar el tiempo de inactividad imprevisto en entornos de fabricación inteligente. Para ello, el trabajo se organiza
+según las tres fases de Davenport y Kim, tomando \gls{crisp-dm} como marco complementario para describir las actividades
+de análisis de datos. Se combinan el análisis exploratorio, la ingeniería de características y el desarrollo de modelos
+de aprendizaje automático para dos tareas: estimar la vida útil restante (\gls{rul}) mediante regresión y predecir
+fallos en ventanas temporales mediante clasificación. Con 24 horas de historial y un horizonte de siete días,
+HistGradientBoostingClassifier obtiene los mejores resultados medios entre componentes: ROC-AUC de 0.947, PR-AUC de
+0.466 y F1 de 0.398. Aunque su precisión media es 0.277 y su exhaustividad media 0.691, los resultados no justifican
+un uso operativo autónomo. El Transformer ofrece un rendimiento intermedio: supera en F1 a las referencias lineales,
+pero queda por debajo de HistGradientBoosting; RandomForest apenas recupera fallos, mientras que la regresión logística
+y LinearSVC alcanzan mayor exhaustividad a costa de una precisión baja.
+En regresión, HistGradientBoostingRegressor logra la menor MAE (18.116 días), pero su $R^2$ es -2.312; el Transformer
+obtiene una MAE de 19.359 días y un $R^2$ de -2.999. LinearSVR presenta errores similares y la menor RMSE, mientras
+que la regresión lineal y, especialmente, RandomForest obtienen resultados más débiles. Los $R^2$ negativos de todos
+los regresores no respaldan estimaciones fiables de RUL.
+Al tratarse de datos sintéticos, los resultados constituyen una comparación experimental y requieren validación con
+datos reales antes de su aplicación industrial.
 }
 
 % Resumen en inglés.
@@ -60,14 +68,22 @@ transformar las estrategias de mantenimiento reactivo en modelos proactivos y ef
 This Master's dissertation is situated within the domain of industrial predictive maintenance, specifically addressing
 the critical challenge of anticipating machinery failure via historical telemetry derived from \gls{iot} sensors
 (utilising the Microsoft Predictive Maintenance Dataset). The primary objective is to optimise maintenance scheduling
-and mitigate unplanned operational downtime within advanced manufacturing ecosystems. Methodologically, the research
-adheres to the \gls{crisp-dm} framework, synthesising exploratory data analysis, sophisticated feature engineering, and
-the implementation of machine learning architectures through a dual perspective: first, estimating Remaining Useful Life
-(\gls{rul}) via regression algorithms; and second, forecasting imminent failures within discrete operational windows via
-classification. The study rigorously evaluates and benchmarks the predictive efficacy of diverse algorithmic models,
-underpinned by an exhaustive review of contemporary literature concerning industrial forecasting methodologies.
-Ultimately, the findings substantiate the viability of embedding machine learning interventions to transition industrial
-maintenance paradigms from reactive protocols toward proactive, resource-efficient models.
+and mitigate unplanned operational downtime within advanced manufacturing ecosystems. The research is organised
+according to the three phases proposed by Davenport and Kim, using \gls{crisp-dm} as a complementary framework to
+describe the data analysis activities. It combines exploratory data analysis, feature engineering, and machine-learning
+models for two tasks: estimating Remaining Useful Life (\gls{rul}) through regression and predicting failures within
+specified time windows through classification. With a 24-hour history and a seven-day horizon,
+HistGradientBoostingClassifier achieves the best average scores across components: ROC-AUC 0.947, PR-AUC 0.466, and F1
+0.398. Its average precision of 0.277 and average recall of 0.691 do not, however, support autonomous operational use.
+The Transformer performs in between: it improves on the linear baselines in F1 but remains below
+HistGradientBoosting; RandomForest detects few failures, while LogisticRegression and LinearSVC achieve higher recall
+at the cost of low precision.
+For RUL regression, HistGradientBoostingRegressor has the lowest MAE (18.116 days), but its $R^2$ is -2.312; the
+Transformer has an MAE of 19.359 days and an $R^2$ of -2.999. LinearSVR has similar errors and the lowest RMSE, whereas
+LinearRegression and especially RandomForest perform worse. The negative $R^2$ scores for all regressors do not
+support reliable RUL estimates.
+As the dataset is synthetic, these findings are an experimental comparison and require validation on real data before
+industrial application.
 }
 
 % Diagrama 
@@ -111,9 +127,9 @@ la existencia de soluciones comerciales y propuestas académicas.
 
 Este Trabajo Final desarrolla y compara dos modelos predictivos complementarios: uno de regresión para estimar la
 \gls{RUL} y otro de clasificación para calcular la probabilidad de fallo dentro de una ventana temporal determinada.
-Los resultados responden a dos preguntas operativas: ¿cuántos ciclos quedan antes del fallo? y ¿existe riesgo de fallo
-en los próximos días? El análisis sigue la metodología de tres fases de T. Davenport y J. Kim para proyectos
-analíticos.
+Los resultados responden a dos preguntas operativas: ¿cuánto tiempo falta hasta el siguiente fallo observado? y ¿existe
+riesgo de fallo en los próximos días? El trabajo se organiza en las tres fases de T. Davenport y J. Kim, y utiliza
+\gls{crisp-dm} como marco complementario para describir las actividades de análisis.
 
 En cuanto a la motivación personal, mi interés por este ámbito se origina en mi formación previa en ingeniería
 informática técnica de sistemas, donde tuve la oportunidad de especializarme en robótica y trabajar con sistemas de
@@ -194,9 +210,8 @@ criterios explícitos sobre costes y riesgos.
 
 \section{Enfoque y método seguido}
 
-La metodología \gls{crisp-dm} es un estándar ampliamente reconocido en el ámbito de la ciencia de datos, que proporciona
-un marco estructurado para el desarrollo de proyectos analíticos. Su enfoque iterativo y flexible permite abordar
-problemas complejos mediante un ciclo de seis fases interrelacionadas:
+Como marco de referencia complementario, \gls{crisp-dm} proporciona una estructura iterativa para describir las
+actividades de un proyecto analítico mediante seis fases interrelacionadas:
 
 \begin{enumerate}
   \item \textbf{Comprensión del negocio}: Se centra en comprender los objetivos y requisitos del proyecto desde una
@@ -211,9 +226,8 @@ problemas complejos mediante un ciclo de seis fases interrelacionadas:
   \item \textbf{Modelado}: Se seleccionan y aplican las técnicas de modelado procedentes de algoritmos de \gls{ml}.
   \item \textbf{Evaluación}: Se comprueba que los modelos se generalizan adecuadamente frente a datos no observados y
         que se han tenido en cuenta los aspectos clave del negocio.
-  \item \textbf{Despliegue}: Se implementa una representación en código del modelo en un sistema operativo para
-        calificar o categorizar nuevos datos y crear un mecanismo que utilice dicha información en la solución del
-        problema original.
+  \item \textbf{Despliegue}: Se integra el modelo en un sistema de producción para calificar o categorizar nuevos datos
+        y utilizar dicha información en la solución del problema original.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -223,9 +237,12 @@ problemas complejos mediante un ciclo de seis fases interrelacionadas:
   \label{fig:crisp-dm}
 \end{figure}
 
-En este trabajo se sigue la metodología de tres fases de T. Davenport y J. Kim para proyectos analíticos
-\cite{davenport2013keeping}, por su simplicidad y aplicabilidad a proyectos de ciencia de datos. Esta metodología se
-estructura en solo tres fases, pero se complementa con los principios del estándar \gls{crisp-dm}:
+La organización general del trabajo sigue la metodología de tres fases de T. Davenport y J. Kim
+\cite{davenport2013keeping}, por su sencillez y aplicabilidad a proyectos analíticos. Las fases de CRISP-DM no se
+plantean como una segunda metodología independiente, sino como un desglose complementario de las tareas: la definición
+del problema se relaciona principalmente con la comprensión del negocio; la resolución reúne actividades de comprensión
+y preparación de los datos, modelado y evaluación; y la comunicación presenta los hallazgos y las recomendaciones. Esta
+última fase no supone el despliegue del modelo en producción, que queda fuera del alcance del trabajo.
 
 \begin{itemize}
   \item \textbf{Fase de definición del problema}: En esta fase hay dos pasos, reconocimiento del problema y revisión de
@@ -323,16 +340,15 @@ estructura en solo tres fases, pero se complementa con los principios del están
     \fill[color3] (p3.north) circle (2.5pt);
 
   \end{tikzpicture}
-  \caption{Metodología de tres fases de T. Davenport y J. Kim para proyectos analíticos.}
+  \caption{Organización del trabajo en las tres fases de Davenport y Kim.}
   \label{fig:davenport_flechas_forma}
 \end{figure}
 
-Hay diferentes alternativas metodológicas que podrían haberse considerado, como \gls{kdd} o \gls{semma}. Sin embargo, la
-elección de la metodología de Davenport y Kim se justifica por su enfoque pragmático y su capacidad para integrar de
-manera efectiva las fases en un flujo coherente. En los proyectos analíticos, el objetivo es transformar los datos en
-conocimiento útil que pueda ser aplicado en la toma de decisiones operativas. Todas las metodologías mencionadas
-comparten principios similares, pero la de Davenport y Kim ofrece una estructura más clara y directa para el tipo de
-proyecto que se aborda en este trabajo.
+Hay diferentes alternativas metodológicas que podrían haberse considerado, como \gls{kdd} o \gls{semma}. Se adopta la
+estructura de Davenport y Kim por su enfoque pragmático y directo, mientras que CRISP-DM permite especificar las
+actividades de datos y modelado incluidas en la fase de resolución. Ambos marcos se usan, por tanto, de forma
+complementaria para organizar y describir el trabajo, cuyo objetivo es transformar los datos en información útil para
+la toma de decisiones operativas.
 
 \section{Planificación del trabajo}
 
@@ -399,14 +415,21 @@ Los productos obtenidos en este trabajo se centran en dos modelos predictivos co
 abordar un aspecto específico del mantenimiento industrial:
 
 \begin{itemize}
-  \item \textbf{Modelo de regresión para la estimación de la vida útil restante (\gls{rul}):} Este modelo permite
-        estimar con precisión cuántos ciclos operativos le quedan a la máquina antes de fallar. A partir de las señales
-        históricas capturadas por los sensores, el modelo refleja el desgaste progresivo del equipo, lo que facilita
-        anticipar el momento del fallo y optimizar la planificación de las intervenciones de mantenimiento.
+  \item \textbf{Modelos de regresión para la estimación de la vida útil restante (\gls{rul}):} Se implementaron y
+        compararon regresores para estimar el tiempo hasta el siguiente fallo observado a partir de la telemetría.
+        HistGradientBoosting obtuvo la menor MAE en prueba (18.116 días), pero su $R^2$ fue -2.312; el Transformer
+        obtuvo una MAE de 19.359 días y un $R^2$ de -2.999. Todos los regresores evaluados tuvieron $R^2$ negativo,
+        por lo que los resultados no respaldan estimaciones precisas ni su uso para planificar intervenciones. Como
+        los equipos reciben mantenimiento periódico, las intervenciones modifican la evolución que se pretende
+        extrapolar. En este conjunto, la RUL debe entenderse como un objetivo experimental; su interpretación directa
+        correspondería a un escenario de operación hasta el fallo, o requeriría modelar explícitamente las
+        intervenciones y la estrategia de mantenimiento.
   \item \textbf{Modelo de clasificación para la predicción de fallos en ventana temporal:} Este modelo está orientado a
-        determinar si existe riesgo de que la máquina falle dentro de los próximos siete días. Mediante el análisis de
-        patrones de comportamiento recientes, asigna una probabilidad de fallo a corto plazo que permite activar alertas
-        tempranas y tomar decisiones operativas de forma inmediata.
+        determinar si existe riesgo de fallo en los siete días siguientes a partir de 24 horas de historial. En prueba,
+        HistGradientBoostingClassifier obtiene los mejores promedios por componente, con igual peso para cada uno
+        (ROC-AUC 0.947, PR-AUC 0.466 y F1 0.398), con precisión media 0.277 y exhaustividad media 0.691. Estos
+        resultados muestran capacidad de discriminación, pero no justifican el uso autónomo de alertas sin validar
+        umbrales y costes operativos.
 \end{itemize}
 
 Además, el proyecto culmina con la obtención de la memoria académica, la presentación para la defensa y un vídeo de su
@@ -416,7 +439,7 @@ propia exposición.
 
 En atención a los principios de transparencia y rigor académico, se establece que no se ha previsto el uso de
 herramientas de inteligencia artificial generativa en ninguna de las fases del presente trabajo. Tanto el desarrollo
-metodológico como la implementación de los modelos y la elaboración de la memoria se han realizado de manera manual,
+metodológico como la implementación de los modelos y la elaboración de la memoria se han realizado manualmente,
 siguiendo exclusivamente el criterio técnico y científico correspondiente.
 
 Asimismo, se deja constancia de que la totalidad del trabajo ha sido desarrollada por el estudiante bajo la supervisión
@@ -683,7 +706,7 @@ hasta tres meses. La experiencia muestra que el horizonte adecuado depende tanto
 necesario para inspeccionar y reparar el activo.
 
 En el análisis de Brasa Estévez \cite{brasa2019analisis}, los ensembles de \gls{RandomForest} y \gls{XGBoost} se emplean
-para clasificar si una máquina sufrirá una avería en los próximos $A$ ciclos. El horizonte se fija entre 10 y 100
+para clasificar si una máquina sufrirá una avería en los próximos $N$ ciclos. El horizonte se fija entre 10 y 100
 ciclos y la asignación de la clase positiva activa una alerta operativa. Este planteamiento pone de manifiesto que la
 ventana no debe fijarse de forma aislada: condiciona el número de ejemplos, la anticipación disponible y el margen para
 actuar.
@@ -753,24 +776,24 @@ diferencias que dificultan una comparación directa entre propuestas.
 \scriptsize
 \setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{| >{\raggedright\arraybackslash}p{1.9cm} | >{\raggedright\arraybackslash}p{1.8cm} | >{\raggedright\arraybackslash}p{2.8cm} | >{\raggedright\arraybackslash}p{2.8cm} | >{\raggedright\arraybackslash}p{2.1cm} | >{\centering\arraybackslash}p{2.1cm} |}  \caption{Tabla resumen de la bibliografía revisada}
-  \label{tab:resumen_literatura}                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \\
+  \label{tab:resumen_literatura}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         \\
 
   % --- CABECERA PARA LA PRIMERA PÁGINA ---
   \hline
-  \textbf{Autor / Año}                                             & \textbf{Sector Industrial}                             & \textbf{Variables Utilizadas}                                                                          & \textbf{Algoritmos / Técnicas de ML}                                                                                      & \textbf{Métricas de evaluación}                                                                              & \textbf{Presente TFM} \\
+  \textbf{Autor / Año}                                             & \textbf{Sector Industrial}                             & \textbf{Variables Utilizadas}                                                                          & \textbf{Algoritmos / Técnicas de ML}                                                                                      & \textbf{Métricas de evaluación}                                                                              & \textbf{Relación con el TFM}                           \\
   \hline
   \endfirsthead
 
   % --- CABECERA PARA LAS SIGUIENTES PÁGINAS ---
-  \multicolumn{5}{c}{{\tablename} \thetable{} -- Continuación de la página anterior}                                                                                                                                                                                                                                                                                                                                                                                                                    \\[0.5em]
+  \multicolumn{5}{c}{{\tablename} \thetable{} -- Continuación de la página anterior}                                                                                                                                                                                                                                                                                                                                                                                                                                                     \\[0.5em]
   \hline
-  \textbf{Autor / Año}                                             & \textbf{Sector Industrial}                             & \textbf{Variables Utilizadas}                                                                          & \textbf{Algoritmos / Técnicas de ML}                                                                                      & \textbf{Métricas de evaluación}                                                                              & \textbf{Presente TFM} \\
+  \textbf{Autor / Año}                                             & \textbf{Sector Industrial}                             & \textbf{Variables Utilizadas}                                                                          & \textbf{Algoritmos / Técnicas de ML}                                                                                      & \textbf{Métricas de evaluación}                                                                              & \textbf{Relación con el TFM}                           \\
   \hline
   \endhead
 
   % --- PIE DE PÁGINA PARA CUANDO LA TABLA CONTINÚA ---
   \hline
-  \multicolumn{5}{r}{\textit{Continúa en la página siguiente...}}                                                                                                                                                                                                                                                                                                                                                                                                                                       \\
+  \multicolumn{5}{r}{\textit{Continúa en la página siguiente...}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \\
   \endfoot
 
   % --- PIE DE PÁGINA PARA LA ÚLTIMA PÁGINA ---
@@ -778,45 +801,46 @@ diferencias que dificultan una comparación directa entre propuestas.
   \endlastfoot
 
   % --- CONTENIDO DE LA TABLA ---
-  Li et al., 2014 \cite{li2014improving}                           & Ferroviario (US Class I railroad)                      & Datos de detectores en vía (HBD, WILD, ABD, OGD, TPD), fallas históricas, mantenimiento y clima        & Análisis de correlación, análisis causal, series temporales, \gls{svm} personalizado, Árboles de Decisión                 & \gls{tpr}, \gls{fpr}                                                                                         &                       \\
+  Li et al., 2014 \cite{li2014improving}                           & Ferroviario (US Class I railroad)                      & Datos de detectores en vía (HBD, WILD, ABD, OGD, TPD), fallas históricas, mantenimiento y clima        & Análisis de correlación, análisis causal, series temporales, \gls{svm} personalizado, Árboles de Decisión                 & \gls{tpr}, \gls{fpr}                                                                                         & Clasificación temporal de fallos                       \\
   \hline
-  Baptista et al., 2017 \cite{baptista2017forecasting}             & Aeronáutica / Aviación                                 & Datos temporales de historial de uso y retiradas (sin sensores)                                        & \gls{arma}, \gls{svr}, \gls{glm}, KNN, \gls{RandomForest}, \gls{RedesNeuronales}                                          & \gls{rmse}, \gls{mape}, \gls{mae}, \gls{mdae}, MTBF                                                          &                       \\
-  \hline
-  \rowcolor{gray!30}
-  Kanawaday \& Sane, 2017 \cite{kanawaday2017machine}              & Manufactura / Empaquetado                              & Sensores \gls{iot}: Tensión, Presión, Ancho, Diámetro                                                  & \gls{arima}, Naive Bayes, \gls{svm}, CART, \gls{dnn}                                                                      & \gls{precisión}                                                                                              &                       \\
-  \hline
-  Maragall Cambra, 2018                                            & Aeronáutica / Aviación                                 & Datos temporales de historial de uso y retiradas (sin sensores)                                        & Weibull Time To Event (WTTE-RNN)                                                                                          & \gls{mae}, \gls{rmse}, $R^2$                                                                                 & X                     \\
-  \hline
-  Brasa Estévez, 2019 \cite{brasa2019analisis}                     & Aeroespacial (Simulación NASA)                         & Datos de 27 sensores de monitorización a lo largo de ciclos                                            & Ensembles: Bagging (\gls{RandomForest}), Boosting (\gls{XGBoost})                                                         & \gls{rmse}, \gls{auc}, N (predicciones excedidas)                                                            &                       \\
+  Baptista et al., 2017 \cite{baptista2017forecasting}             & Aeronáutica / Aviación                                 & Datos temporales de historial de uso y retiradas (sin sensores)                                        & \gls{arma}, \gls{svr}, \gls{glm}, KNN, \gls{RandomForest}, \gls{RedesNeuronales}                                          & \gls{rmse}, \gls{mape}, \gls{mae}, \gls{mdae}, MTBF                                                          & Predicción del tiempo hasta el fallo                   \\
   \hline
   \rowcolor{gray!30}
-  Justus \& Kanagachidambaresan, 2022 \cite{justus2022intelligent} & Máquinas CNC / Manufactura                             & Vibración (\gls{fft}), Temperatura, Humedad, Humo, Diámetro manual                                     & Regresión Lineal, KNN, \gls{RandomForest}, \gls{svm}                                                                      & \gls{precisión}                                                                                              &                       \\
+  Kanawaday \& Sane, 2017 \cite{kanawaday2017machine}              & Manufactura / Empaquetado                              & Sensores \gls{iot}: Tensión, Presión, Ancho, Diámetro                                                  & \gls{arima}, Naive Bayes, \gls{svm}, CART, \gls{dnn}                                                                      & \gls{precisión}                                                                                              & Clasificación basada en sensores                       \\
+  \hline
+  Maragall Cambra, 2018                                            & Aeronáutica / Aviación                                 & Datos temporales de historial de uso y retiradas (sin sensores)                                        & Weibull Time To Event (WTTE-RNN)                                                                                          & \gls{mae}, \gls{rmse}, $R^2$                                                                                 & RUL; WTTE-RNN no implementado                          \\
+  \hline
+  Brasa Estévez, 2019 \cite{brasa2019analisis}                     & Aeroespacial (Simulación NASA)                         & Datos de 27 sensores de monitorización a lo largo de ciclos                                            & Ensembles: Bagging (\gls{RandomForest}), Boosting (\gls{XGBoost})                                                         & \gls{rmse}, \gls{auc}, N (predicciones excedidas)                                                            & RUL, fallos y RandomForest                             \\
   \hline
   \rowcolor{gray!30}
-  Lizcano, C., 2022 \cite{lizcano2022mantenimiento}                & Centro de datos                                        & Voltaje, rotación, presión, vibración, indicadores de error, indicadores de mantenimiento y antigüedad & \gls{RandomForest}, \gls{XGBoost}                                                                                         & \gls{precisión}, \gls{exhaustividad}, F1-Score, \gls{rmse}                                                   &                       \\
+  Justus \& Kanagachidambaresan, 2022 \cite{justus2022intelligent} & Máquinas CNC / Manufactura                             & Vibración (\gls{fft}), Temperatura, Humedad, Humo, Diámetro manual                                     & Regresión Lineal, KNN, \gls{RandomForest}, \gls{svm}                                                                      & \gls{precisión}                                                                                              & Referencias RandomForest y SVM                         \\
   \hline
   \rowcolor{gray!30}
-  Züfle et al., 2022 \cite{zufle2022machine}                       & Máquinas herramientas CNC                              & Datos internos (posición, velocidad, torque, potencia, temp) y vibración 3-ejes                        & Clustering jerárquico, \gls{RandomForest}, Decision Tree, \gls{XGBoost}, \gls{svm}, KNN, Regresión Logística, Naive Bayes & \gls{precisión}, \gls{exactitud}, \gls{exhaustividad}, F1-Score, \gls{mcc}                                   &                       \\
+  Lizcano, C., 2022 \cite{lizcano2022mantenimiento}                & Centro de datos                                        & Voltaje, rotación, presión, vibración, indicadores de error, indicadores de mantenimiento y antigüedad & \gls{RandomForest}, \gls{XGBoost}                                                                                         & \gls{precisión}, \gls{exhaustividad}, F1-Score, \gls{rmse}                                                   & Mismo conjunto de datos y variables                    \\
   \hline
   \rowcolor{gray!30}
-  Kim et al., 2023 \cite{kim2023self}                              & Máquinas CNC y Soldadura WAAM                          & Fuerza (x,y,z), Vibración (x,y,z), Emisión Acústica, Corriente, Voltaje (convertidos a imágenes GAF)   & StyleGAN (aumento de datos), \gls{XGBoost}, AdaBoost, Gradient Boost                                                      & \gls{precisión}, \gls{exactitud}, \gls{exhaustividad}, F1-Score                                              &                       \\
+  Züfle et al., 2022 \cite{zufle2022machine}                       & Máquinas herramientas CNC                              & Datos internos (posición, velocidad, torque, potencia, temp) y vibración 3-ejes                        & Clustering jerárquico, \gls{RandomForest}, Decision Tree, \gls{XGBoost}, \gls{svm}, KNN, Regresión Logística, Naive Bayes & \gls{precisión}, \gls{exactitud}, \gls{exhaustividad}, F1-Score, \gls{mcc}                                   & Clasificadores de referencia                           \\
   \hline
   \rowcolor{gray!30}
-  Kounta et al., 2023 \cite{kounta2023deep}                        & Metalmecánico (Ferroviario TGV)                        & Señales de vibración transformadas mediante \gls{fft} a imágenes                                       & Transfer Learning (\gls{dl}): VGG16, ResNet50                                                                             & \gls{precisión}, \gls{exactitud}, \gls{exhaustividad}, F1-Score                                              &                       \\
+  Kim et al., 2023 \cite{kim2023self}                              & Máquinas CNC y Soldadura WAAM                          & Fuerza (x,y,z), Vibración (x,y,z), Emisión Acústica, Corriente, Voltaje (convertidos a imágenes GAF)   & StyleGAN (aumento de datos), \gls{XGBoost}, AdaBoost, Gradient Boost                                                      & \gls{precisión}, \gls{exactitud}, \gls{exhaustividad}, F1-Score                                              & Clasificación de fallos y boosting                     \\
   \hline
   \rowcolor{gray!30}
-  Mian et al., 2023 \cite{mian2023artificial}                      & Maquinaria rotativa (Motores, engranajes, rodamientos) & Vibración (acelerómetro MPU6050, 9 características estadísticas)                                       & Naive Bayes, k-NN, RNN, \gls{svm} (\gls{aiot} / \gls{edgecomputing})                                                      & \gls{precisión}, \gls{exactitud}, \gls{exhaustividad}, \gls{especificidad}, F1-Score, \gls{mcc}, \gls{kappa} &                       \\
+  Kounta et al., 2023 \cite{kounta2023deep}                        & Metalmecánico (Ferroviario TGV)                        & Señales de vibración transformadas mediante \gls{fft} a imágenes                                       & Transfer Learning (\gls{dl}): VGG16, ResNet50                                                                             & \gls{precisión}, \gls{exactitud}, \gls{exhaustividad}, F1-Score                                              & Clasificación de fallos con vibración                  \\
   \hline
   \rowcolor{gray!30}
-  Yan et al., 2023 \cite{yan2023hybrid}                            & Máquinas herramientas CNC                              & Señales de vibración multicanal en 3 ejes (X, Y, Z) en el dominio de la frecuencia (con ruido añadido) & HRCAE (Hybrid Robust Convolutional Autoencoder), módulo PCDF, función de pérdida FDD                                      & \gls{precisión}, \gls{exactitud}, \gls{exhaustividad}, F-score, \gls{auc}                                    &                       \\
+  Mian et al., 2023 \cite{mian2023artificial}                      & Maquinaria rotativa (Motores, engranajes, rodamientos) & Vibración (acelerómetro MPU6050, 9 características estadísticas)                                       & Naive Bayes, k-NN, RNN, \gls{svm} (\gls{aiot} / \gls{edgecomputing})                                                      & \gls{precisión}, \gls{exactitud}, \gls{exhaustividad}, \gls{especificidad}, F1-Score, \gls{mcc}, \gls{kappa} & Clasificación de fallos con vibración                  \\
   \hline
-  Adivi et al., 2024 \cite{adivi2024predictive}                    & Centro de datos                                        & Voltaje, rotación, presión, vibración, indicadores de error, indicadores de mantenimiento y antigüedad & Redes \gls{lstm} con ventana deslizante adaptativa y optimización bayesiana                                               & \gls{precisión}                                                                                              &                       \\
+  \rowcolor{gray!30}
+  Yan et al., 2023 \cite{yan2023hybrid}                            & Máquinas herramientas CNC                              & Señales de vibración multicanal en 3 ejes (X, Y, Z) en el dominio de la frecuencia (con ruido añadido) & HRCAE (Hybrid Robust Convolutional Autoencoder), módulo PCDF, función de pérdida FDD                                      & \gls{precisión}, \gls{exactitud}, \gls{exhaustividad}, F-score, \gls{auc}                                    &                                                        \\
   \hline
-  Yuchen et al., 2026 \cite{liu2026transformer}                    & Centro de datos                                        & Voltaje, rotación, presión, vibración, indicadores de error, indicadores de mantenimiento y antigüedad & Arquitectura \gls{transformer} multitarea con codificador compartido y cabezas duales                                     & \gls{mae}, \gls{rmse}, F1-score, \gls{precisión}                                                             & X                     \\
+  Adivi et al., 2024 \cite{adivi2024predictive}                    & Centro de datos                                        & Voltaje, rotación, presión, vibración, indicadores de error, indicadores de mantenimiento y antigüedad & Redes \gls{lstm} con ventana deslizante adaptativa y optimización bayesiana                                               & \gls{precisión}                                                                                              & Mismo conjunto; clasificación de fallos                \\
+  \hline
+  Yuchen et al., 2026 \cite{liu2026transformer}                    & Centro de datos                                        & Voltaje, rotación, presión, vibración, indicadores de error, indicadores de mantenimiento y antigüedad & Arquitectura \gls{transformer} multitarea con codificador compartido y cabezas duales                                     & \gls{mae}, \gls{rmse}, F1-score, \gls{precisión}                                                             & Mismo conjunto; tareas con Transformers independientes \\
   \hline
 \end{longtable}
-\footnotesize \textit{Nota:} Las filas de color gris se centran en la detección de fallos, que puede utilizarse para
-etiquetar automáticamente los datos antes de la fase de modelado.
+\footnotesize \textit{Nota:} La relación indicada se refiere a coincidencias en datos, objetivos o técnicas; no implica
+que se implemente exactamente el método del estudio. Las filas de color gris se centran en la detección de fallos, que
+puede utilizarse para etiquetar automáticamente los datos antes de la fase de modelado.
 \endgroup
 
 \subsection{Conclusiones del Estado del Arte}
@@ -1142,7 +1166,7 @@ Contiene información estática sobre cada máquina: modelo y antigüedad.
 
 \subsection{Carga de los datos}
 
-Los archivos CSV descargados se cargan en DataFrames de Pandas para su posterior análisis y procesamiento. Los DataFrames
+Los archivos CSV descargados se cargan en DataFrames de pandas para su posterior análisis y procesamiento. Los DataFrames
 se almacenan en un diccionario, donde cada clave corresponde al nombre del DataFrame y su valor es el DataFrame
 cargado desde el archivo CSV correspondiente. Esto permite un acceso organizado y eficiente a los datos.
 
@@ -1216,7 +1240,7 @@ cada uno.
 \end{longtable}
 \endgroup
 
-El conjunto de datos contiene un total de 884.066 observaciones y 18 variables distribuidas en cinco DataFrames. La
+El conjunto de datos contiene un total de 884.166 observaciones y 18 variables distribuidas en cinco DataFrames. La
 mayor parte de los registros procede del DataFrame de telemetría, con 876.100 observaciones. El DataFrame de máquinas
 reúne 100 observaciones, donde cada registro corresponde a una máquina, mientras que el de telemetría recoge los datos
 horarios de los cuatro sensores de dichas máquinas a lo largo de un año de observación. Por su parte, el DataFrame de
@@ -1245,25 +1269,25 @@ reflejar intervenciones técnicas anteriores al período principal de observaci�
 \begingroup
 \setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{| >{\ttfamily\raggedright\arraybackslash}p{2.2cm} | >{\raggedleft\arraybackslash}p{1.6cm} | >{\raggedright\arraybackslash}p{3.3cm} | >{\raggedright\arraybackslash}p{3.3cm} | >{\raggedright\arraybackslash}p{3.3cm} |}
-  \caption{Resumen de los dataframes: registros, fechas y duración}
-  \label{tab:dataframes_period_summary}                                                                                      \\
+  \caption{Resumen de los DataFrames: registros, fechas y duración}
+  \label{tab:dataframes_period_summary}                                                                                                   \\
 
   % --- CABECERA PARA LA PRIMERA PÁGINA ---
   \hline
-  \normalfont\textbf{Dataframe} & \normalfont\textbf{Obs.} & \textbf{Fecha inicio} & \textbf{Fecha fin}  & \textbf{Duración} \\
+  \normalfont\footnotesize\textbf{DataFrame} & \normalfont\textbf{Obs.} & \textbf{Fecha inicio} & \textbf{Fecha fin}  & \textbf{Duración} \\
   \hline
   \endfirsthead
 
   % --- CABECERA PARA LAS SIGUIENTES PÁGINAS ---
-  \multicolumn{5}{c}{{\tablename} \thetable{} -- Continuación de la página anterior}                                         \\[0.5em]
+  \multicolumn{5}{c}{{\tablename} \thetable{} -- Continuación de la página anterior}                                                      \\[0.5em]
   \hline
-  \normalfont\textbf{Dataframe} & \normalfont\textbf{Obs.} & \textbf{Fecha inicio} & \textbf{Fecha fin}  & \textbf{Duración} \\
+  \normalfont\footnotesize\textbf{DataFrame} & \normalfont\textbf{Obs.} & \textbf{Fecha inicio} & \textbf{Fecha fin}  & \textbf{Duración} \\
   \hline
   \endhead
 
   % --- PIE DE PÁGINA PARA CUANDO LA TABLA CONTINÚA ---
   \hline
-  \multicolumn{5}{r}{\textit{Continúa en la página siguiente...}}                                                            \\
+  \multicolumn{5}{r}{\textit{Continúa en la página siguiente...}}                                                                         \\
   \endfoot
 
   % --- PIE DE PÁGINA PARA LA ÚLTIMA PÁGINA ---
@@ -1271,13 +1295,13 @@ reflejar intervenciones técnicas anteriores al período principal de observaci�
   \endlastfoot
 
   % --- CONTENIDO DE LA TABLA ---
-  \texttt{errors}               & 3.919                    & 2015-01-01 06:00:00   & 2016-01-01 05:00:00 & 364 days 23:00:00 \\
+  \texttt{errors}                            & 3.919                    & 2015-01-01 06:00:00   & 2016-01-01 05:00:00 & 364 días 23 h     \\
   \hline
-  \texttt{failures}             & 761                      & 2015-01-02 03:00:00   & 2015-12-31 06:00:00 & 363 days 03:00:00 \\
+  \texttt{failures}                          & 761                      & 2015-01-02 03:00:00   & 2015-12-31 06:00:00 & 363 días 3 h      \\
   \hline
-  \texttt{maint}                & 3.286                    & 2014-06-01 06:00:00   & 2016-01-01 06:00:00 & 579 days 00:00:00 \\
+  \texttt{maint}                             & 3.286                    & 2014-06-01 06:00:00   & 2016-01-01 06:00:00 & 579 días          \\
   \hline
-  \texttt{telemetry}            & 876.100                  & 2015-01-01 06:00:00   & 2016-01-01 06:00:00 & 365 days 00:00:00 \\
+  \texttt{telemetry}                         & 876.100                  & 2015-01-01 06:00:00   & 2016-01-01 06:00:00 & 365 días          \\
   \hline
 \end{longtable}
 \endgroup
@@ -1507,7 +1531,8 @@ afectan el comportamiento de la máquina, pero este cambio no representa un valo
 
 La figura \ref{fig:telemetry-machine1-trend-24h} muestra que los valores de las variables continuas de la máquina
 1 se mantienen estables alrededor de sus niveles base a lo largo de 2015, hay una amplia variabilidad horaria en la
-telemetría cruda pero se observa una tendencia suavizada de 24 h relativamente constante. En las variables \texttt{volt},
+telemetría cruda, pero se observa una tendencia suavizada relativamente constante durante 24 horas. En las variables
+\texttt{volt},
 \texttt{pressure} y \texttt{vibration} destacan picos puntuales ascendentes bien definidos sobre el nivel habitual,
 mientras que la variable \texttt{rotate} presenta caídas bruscas en momentos concretos. Estos episodios anómalos
 aislados resaltan frente al comportamiento regular del resto del año.
@@ -1668,15 +1693,15 @@ del fallo, pasando de 40 a 50.
 \endgroup
 
 En la figura \ref{fig:telemetry_patterns_96h_before_errors_by_variable_smoothed} se muestran los valores recogidos por
-los sensores en las 96 horas anteriores al fallo de solo de un tipo de componente. Se utiliza un suavizado de la serie
-temporal para eliminar el ruido y resaltar las tendencias subyacentes. Se observa un cambio en el comportamiento de los
-sensores 48 horas antes del fallo en todas las máquinas, lo que indica que los fallos pueden estar precedidos por
-cambios en la telemetría de los componentes que podrían ser utilizados para predecir los fallos antes de que ocurran.
+los sensores durante las 96 horas anteriores a fallos de un único tipo de componente. Se suaviza la serie temporal para
+reducir el ruido y resaltar las tendencias subyacentes. Se observa un cambio en el comportamiento de los sensores
+48 horas antes del fallo en las máquinas analizadas, lo que sugiere que algunos fallos pueden estar precedidos por
+cambios en la telemetría.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=14truecm]{notebook/telemetry_patterns_96h_before_errors_by_variable_smoothed.png}
-  \caption{Valores suavizados de la sensores del componente que falla 96 horas antes del fallo.}
+  \caption{Valores suavizados de los sensores del componente que falla durante las 96 horas previas al fallo.}
   \label{fig:telemetry_patterns_96h_before_errors_by_variable_smoothed}
 \end{figure}
 
@@ -1687,7 +1712,7 @@ fallos futuros y tomar medidas preventivas.
 \subsection{Análisis de la calidad de los datos}
 
 Aunque no se observan valores nulos en ninguna variable de los DataFrames, resulta conveniente comprobar la existencia
-de registros duplicados en cada uno. Para ello, se emplea la función \texttt{duplicated()} de Pandas, que devuelve un
+de registros duplicados en cada uno. Para ello, se emplea la función \texttt{duplicated()} de pandas, que devuelve un
 valor booleano según si una fila se repite o no a partir de las columnas definidas como clave primaria compuesta. Tras
 realizar la comprobación, se confirma que no existen valores duplicados en ninguno de los conjuntos de datos. En este
 análisis se consideran las siguientes claves compuestas:
@@ -1868,24 +1893,24 @@ mientras que 16 carecen de un mantenimiento correctivo dentro de dicha ventana t
 \setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{| >{\ttfamily\raggedright\arraybackslash}p{2.6cm} | >{\raggedleft\arraybackslash}p{3.0cm} | >{\raggedleft\arraybackslash}p{3.5cm} | >{\raggedleft\arraybackslash}p{3.5cm} |}
   \caption{Resumen de fallos y mantenimiento en las 24 horas posteriores por tipo de fallo}
-  \label{tab:resumen_fallos_mant_24h}                                                                                \\
+  \label{tab:resumen_fallos_mant_24h}                                                                        \\
 
   % --- CABECERA PARA LA PRIMERA PÁGINA ---
   \hline
-  \normalfont\textbf{Fallo} & \textbf{Núm. fallos} & \textbf{Con mant. (24h post.)} & \textbf{Sin mant. (24h post.)} \\
+  \normalfont\textbf{Fallo} & \textbf{Núm. fallos} & \textbf{Con mant. en 24 h} & \textbf{Sin mant. en 24 h} \\
   \hline
   \endfirsthead
 
   % --- CABECERA PARA LAS SIGUIENTES PÁGINAS ---
-  \multicolumn{4}{c}{{\tablename} \thetable{} -- Continuación de la página anterior}                                 \\[0.5em]
+  \multicolumn{4}{c}{{\tablename} \thetable{} -- Continuación de la página anterior}                         \\[0.5em]
   \hline
-  \normalfont\textbf{Fallo} & \textbf{Núm. fallos} & \textbf{Con mant. (24h post.)} & \textbf{Sin mant. (24h post.)} \\
+  \normalfont\textbf{Fallo} & \textbf{Núm. fallos} & \textbf{Con mant. en 24 h} & \textbf{Sin mant. en 24 h} \\
   \hline
   \endhead
 
   % --- PIE DE PÁGINA PARA CUANDO LA TABLA CONTINÚA ---
   \hline
-  \multicolumn{4}{r}{\textit{Continúa en la página siguiente...}}                                                    \\
+  \multicolumn{4}{r}{\textit{Continúa en la página siguiente...}}                                            \\
   \endfoot
 
   % --- PIE DE PÁGINA PARA LA ÚLTIMA PÁGINA ---
@@ -1893,13 +1918,13 @@ mientras que 16 carecen de un mantenimiento correctivo dentro de dicha ventana t
   \endlastfoot
 
   % --- CONTENIDO DE LA TABLA ---
-  \texttt{comp4}            & 179                  & 176                            & 3                              \\
+  \texttt{comp4}            & 179                  & 176                        & 3                          \\
   \hline
-  \texttt{comp1}            & 192                  & 184                            & 8                              \\
+  \texttt{comp1}            & 192                  & 184                        & 8                          \\
   \hline
-  \texttt{comp2}            & 259                  & 257                            & 2                              \\
+  \texttt{comp2}            & 259                  & 257                        & 2                          \\
   \hline
-  \texttt{comp3}            & 131                  & 128                            & 3                              \\
+  \texttt{comp3}            & 131                  & 128                        & 3                          \\
   \hline
 \end{longtable}
 \endgroup
@@ -1951,12 +1976,11 @@ métricas permiten enmascarar objetivos durante el cálculo, en este flujo ese m
 de posiciones para excluir etiquetas censuradas o asignar las muestras a cada periodo.
 
 La base predictora contiene las cuatro señales de sensores ---\texttt{volt}, \texttt{rotate}, \texttt{pressure} y
-\texttt{vibration}---, la antigüedad \texttt{age} y cuatro indicadores binarios obtenidos mediante \textit{one-hot
-  encoding} del modelo de máquina (\texttt{model1}--\texttt{model4}). Se incorpora además el número de horas transcurridas
-desde el último mantenimiento de cada componente (\texttt{hours\_since\_maint\_comp1}--\texttt{hours\_since\_maint\_comp4})
-y desde el último error de cada código (\texttt{hours\_since\_last\_error\_error1}--\texttt{hours\_since\_last\_error\_error5}).
-Como una máquina puede no haber registrado determinados eventos, se añaden indicadores independientes que identifican
-la ausencia de mantenimiento o error reciente.
+\texttt{vibration}---, la antigüedad \texttt{age} y cuatro indicadores binarios obtenidos mediante codificación
+\textit{one-hot} del modelo de máquina (\texttt{model1}--\texttt{model4}). Se incorporan también las horas transcurridas
+desde el último mantenimiento de cada componente y desde el último error de cada código. Como una máquina puede no haber
+registrado determinados eventos, se añaden indicadores independientes que identifican la ausencia de mantenimiento o
+error reciente.
 
 Los datos se ordenan por máquina y marca temporal antes de construir las ventanas. Para el Transformer, cada ejemplo
 incluye las 24 observaciones horarias inmediatamente anteriores a su punto final, sin mezclar registros de máquinas
@@ -1964,7 +1988,7 @@ diferentes. Los desplazamientos temporales se aplican dentro de cada máquina y 
 de suficiente historial. De esta forma, el modelo recibe una secuencia de estado operativo reciente, tiempo transcurrido
 desde el último mantenimiento y tiempo transcurrido desde el último error.
 
-Los modelos de Scikit-learn requieren una representación tabular. Para cada punto final se toman las observaciones de
+Los modelos de scikit-learn requieren una representación tabular. Para cada punto final se toman las observaciones de
 la ventana y se calcula el último valor, la media, la desviación estándar, el mínimo y el máximo de las variables
 seleccionadas. Estos estadísticos reducen la secuencia temporal a un conjunto fijo de características, lo que permite
 entrenar una referencia lineal o basada en árboles sin conservar todos los instantes de la ventana. El conjunto de
@@ -1988,7 +2012,7 @@ normalización y dropout, y agrega la secuencia mediante \texttt{GlobalAveragePo
 ventana completa es histórica respecto al instante de predicción, por lo que la atención no causal entre sus pasos no
 incorpora observaciones posteriores a dicho instante.
 
-\subsection{Definición de indicadores de precisión}
+\subsection{Métricas de evaluación de la regresión}
 
 La MAE en días es el criterio principal porque expresa directamente el error típico de planificación y es menos sensible
 a valores extremos que la RMSE. Se informan también RMSE, sMAPE y $R^2$: la primera penaliza más los errores grandes; la
@@ -1997,20 +2021,20 @@ predicciones son peores que el predictor constante basado en la media del conjun
 errores de sobreestimación de RUL (predicción tardía, potencialmente más peligrosa) y de subestimación (predicción
 temprana), sin imponer una razón de costes arbitraria que no haya sido acordada con responsables de mantenimiento.
 
-Se calcula asimismo intervalos empíricos del 90\,\% a partir de residuos absolutos de validación y evalúa su cobertura y
-anchura en prueba. Esta calibración no utiliza las etiquetas de prueba; sin embargo, el solapamiento de ventanas
+Se calculan asimismo intervalos empíricos del 90\,\% a partir de residuos absolutos de validación y se evalúan su
+cobertura y anchura en prueba. Esta calibración no utiliza las etiquetas de prueba; sin embargo, el solapamiento de ventanas
 horarias introduce dependencia y rompe el supuesto de intercambiabilidad requerido para una garantía formal de cobertura
 conformal. En consecuencia, los intervalos deben interpretarse como una estimación empírica y no como una garantía de
 cobertura.
 
 \subsection{Definición de periodos de entrenamiento y validación}
 
-Los días únicos se ordenan y se asignan a tres periodos contiguos: aproximadamente 70\,\% para entrenamiento, 15\,\%
+Las fechas únicas se ordenan y se asignan a tres periodos contiguos: aproximadamente 70\,\% para entrenamiento, 15\,\%
 para validación y 15\,\% para prueba. No se realiza una partición aleatoria de las horas. En clasificación, se excluyen
 los ejemplos cuyo horizonte de siete días atraviesa el límite del periodo o el final de la telemetría. En regresión,
 solo se usa una etiqueta si la fecha de fallo que la define pertenece al periodo correspondiente; las etiquetas sin
 fallo observado permanecen enmascaradas. Las ventanas pueden compartir horas históricas, pero nunca cruzan de una
-máquina a otra y solo incluyen registros anteriores al endpoint.
+máquina a otra y solo incluyen registros anteriores al instante final de la ventana.
 
 \subsection{Elección de hiperparámetros}
 
@@ -2023,14 +2047,14 @@ del contexto; sus resultados deben escogerse por validación, nunca por el conju
 
 \section{Evaluación}
 
-\subsection{Resultados de precisión obtenidos}
+\subsection{Resultados de clasificación y regresión}
 
 Los resultados obtenidos con la ventana de 24 horas permiten comparar ambos tipos de tarea. En clasificación, el
 Transformer alcanza una exactitud global de 0.851 y una ROC-AUC de 0.814 con el umbral de decisión 0.5. Sin embargo, la
-precisión es 0.119 y el recall 0.521, mientras que el PR-AUC es 0.158; estas cifras muestran que la elevada exactitud se
+precisión es 0.119 y la exhaustividad 0.521, mientras que el PR-AUC es 0.158; estas cifras muestran que la elevada exactitud se
 explica en parte por el desequilibrio entre fallos y no fallos y no implica una detección de fallos suficientemente
-fiable para operar sin intervención humana. Por componente, la precision es 0.098, 0.107, 0.198 y 0.171 para
-\texttt{comp1}--\texttt{comp4}, respectivamente; el recall alcanza 0.372, 0.386, 0.485 y 0.517, y la ROC-AUC 0.764,
+fiable para operar sin intervención humana. Por componente, la precisión es 0.098, 0.107, 0.198 y 0.171 para
+\texttt{comp1}--\texttt{comp4}, respectivamente; la exhaustividad (recall) alcanza 0.372, 0.386, 0.485 y 0.517, y la ROC-AUC 0.764,
 0.658, 0.926 y 0.895.
 
 La figura \ref{fig:classification_roc_curves} muestra las curvas ROC por componente del Transformer. Las curvas de
@@ -2039,7 +2063,7 @@ con la heterogeneidad observada en las AUC.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=12truecm]{notebook/classification_roc_curves.png}
+  \includegraphics[width=14truecm]{notebook/classification_roc_curves.png}
   \caption{Curvas ROC del Transformer de clasificación por componente en el conjunto de prueba.}
   \label{fig:classification_roc_curves}
 \end{figure}
@@ -2066,8 +2090,10 @@ no se presentan como estimaciones de rendimiento en maquinaria real, dado el car
 
 \begin{table}[H]
   \centering
-  \caption{Resultados de regresión RUL en el conjunto de prueba (ejecución guardada)}
+  \caption{Resultados de la regresión de RUL en el conjunto de prueba (ejecución guardada)}
   \label{tab:rul_test_results}
+  \small
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lrrrrr}
     \hline
     Modelo               & MAE (días) & RMSE (días) & sMAPE (\%) & $R^2$   & Sobreestimación (\%) \\
@@ -2091,40 +2117,42 @@ cobertura empírica no constituye una garantía conformal.
 \subsection{Comparación de los resultados obtenidos de los distintos modelos}
 
 Antes de comparar las arquitecturas, se contrastan los modelos de clasificación con ventana histórica de 24 horas y
-horizonte de fallo de siete días. La tabla \ref{tab:classification_model_comparison} presenta los promedios macro
-calculados por componente a partir de la ejecución guardada del cuaderno.
+horizonte de fallo de siete días. La tabla \ref{tab:classification_model_comparison} presenta el promedio no ponderado
+de las métricas de cada componente, calculado a partir de la ejecución guardada del cuaderno.
 
 \begin{table}[H]
   \centering
-  \caption{Comparación macro de modelos de clasificación con ventana de 24 horas y horizonte de 7 días}
+  \caption{Comparación de modelos de clasificación por promedio de métricas entre componentes, con ventana de 24 horas
+    y horizonte de 7 días}
   \label{tab:classification_model_comparison}
   \begin{tabular}{lrrrrr}
     \hline
-    Modelo                         & ROC-AUC & PR-AUC & F1    & Precisión & Recall \\
+    Modelo                         & ROC-AUC & PR-AUC & F1    & Precisión & Exhaustividad \\
     \hline
-    HistGradientBoostingClassifier & 0.947   & 0.466  & 0.398 & 0.277     & 0.691  \\
-    RandomForestClassifier         & 0.891   & 0.256  & 0.091 & 0.447     & 0.052  \\
-    LogisticRegression             & 0.803   & 0.225  & 0.155 & 0.087     & 0.736  \\
-    LinearSVC                      & 0.800   & 0.214  & 0.151 & 0.085     & 0.754  \\
-    Transformer (Keras)            & 0.807   & 0.158  & 0.215 & 0.119     & 0.521  \\
+    HistGradientBoostingClassifier & 0.947   & 0.466  & 0.398 & 0.277     & 0.691         \\
+    RandomForestClassifier         & 0.891   & 0.256  & 0.091 & 0.447     & 0.052         \\
+    LogisticRegression             & 0.803   & 0.225  & 0.155 & 0.087     & 0.736         \\
+    LinearSVC                      & 0.800   & 0.214  & 0.151 & 0.085     & 0.754         \\
+    Transformer (Keras)            & 0.807   & 0.158  & 0.215 & 0.119     & 0.521         \\
     \hline
   \end{tabular}
 \end{table}
 
-HistGradientBoosting obtiene la mejor ROC-AUC, PR-AUC y F1. RandomForest presenta una precisión macro alta, pero un
-recall muy bajo y, por ello, no identifica la mayoría de los fallos. La regresión logística y LinearSVC alcanzan un
-recall algo mayor que el Transformer, pero con precisiones cercanas al 0.08--0.09 y F1 inferiores. El Transformer mejora
-la F1 del conjunto de baselines lineales y mantiene un equilibrio intermedio, pero no supera a HistGradientBoosting.
-Estas diferencias deben interpretarse con cautela por el fuerte desequilibrio y el solapamiento temporal de las ventanas.
+HistGradientBoosting obtiene la mejor ROC-AUC, PR-AUC y F1. RandomForest presenta una precisión media por componente
+alta, pero una exhaustividad muy baja y, por ello, no identifica la mayoría de los fallos. La regresión logística y
+LinearSVC alcanzan una exhaustividad algo mayor que el Transformer, pero con precisiones cercanas al 0.08--0.09 y F1
+inferiores. El Transformer mejora el F1 de los modelos lineales de referencia y mantiene un equilibrio intermedio, pero
+no supera a HistGradientBoosting. Estas diferencias deben interpretarse con cautela por el fuerte desequilibrio y el
+solapamiento temporal de las ventanas.
 
-La figura \ref{fig:roc_auc_curves_classifiers} permite visualizar esta comparación por componente. Se observa que
-HistGradientBoosting supera o iguala al resto en los cuatro componentes, especialmente en \texttt{comp1} y
-\texttt{comp2}, donde el Transformer presenta las AUC más bajas.
+La figura \ref{fig:roc_auc_curves_classifiers} muestra las curvas ROC de los clasificadores de scikit-learn por
+componente. HistGradientBoosting presenta las curvas más favorables en los cuatro componentes; la comparación global
+con el Transformer se recoge en la tabla \ref{tab:classification_model_comparison}.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=14truecm]{notebook/roc_auc_curves_classifiers.png}
-  \caption{AUC ROC por componente de los clasificadores de Scikit-learn y el Transformer.}
+  \includegraphics[width=\textwidth]{notebook/roc_curves_classifiers.png}
+  \caption{Curvas ROC de los clasificadores de scikit-learn por componente en el conjunto de prueba.}
   \label{fig:roc_auc_curves_classifiers}
 \end{figure}
 
@@ -2166,7 +2194,8 @@ requiere costes definidos por el dominio.
 
 La ablación opcional mantiene fijos los hiperparámetros del Transformer y compara las ventanas únicamente con métricas
 de validación. La tabla muestra los resultados obtenidos, ordenados por MAE; el número de candidatos corresponde a
-endpoints de entrenamiento elegibles antes de aplicar el límite de 60\,000 ventanas por entrenamiento. Los tiempos son
+instantes finales elegibles para entrenamiento antes de aplicar el límite de 60\,000 ventanas por ejecución de
+entrenamiento. Los tiempos son
 los medidos en esta ejecución y pueden variar según el hardware.
 
 \begin{table}[H]
@@ -2176,11 +2205,11 @@ los medidos en esta ejecución y pueden variar según el hardware.
   \label{tab:rul_window_ablation}
   \begin{tabular}{rrrrrrr}
     \hline
-    Ventana (h) & Candidatos train & MAE (días) & RMSE (días) & sMAPE (\%) & $R^2$  & Tiempo (s) \\
+    Ventana (h) & \shortstack{Candidatos de                                               \\entrenamiento} & MAE (días) & RMSE (días) & sMAPE (\%) & $R^2$  & Tiempo (s) \\
     \hline
-    24          & 498\,940         & 18.575     & 23.707      & 84.755     & -2.627 & 34.427     \\
-    168         & 484\,828         & 21.155     & 25.674      & 93.389     & -3.090 & 341.581    \\
-    72          & 494\,236         & 21.753     & 26.599      & 90.278     & -3.458 & 102.895    \\
+    24          & 498\,940                  & 18.575 & 23.707 & 84.755 & -2.627 & 34.427  \\
+    168         & 484\,828                  & 21.155 & 25.674 & 93.389 & -3.090 & 341.581 \\
+    72          & 494\,236                  & 21.753 & 26.599 & 90.278 & -3.458 & 102.895 \\
     \hline
   \end{tabular}
 \end{table}
@@ -2196,23 +2225,23 @@ no para afirmar una mejora de generalización.
 
 En la ejecución disponible, los regresores clásicos igualan o superan al Transformer en la métrica prioritaria de MAE.
 La mayor complejidad de atención no aporta una ventaja demostrada con la configuración de 24 horas y estos datos. Los
-resultados justifican mantener un baseline sencillo como referencia obligatoria y no presentar el Transformer como
+resultados justifican mantener un modelo de referencia sencillo y no presentar el Transformer como
 superior por su arquitectura. La ablación selecciona 24 horas por su menor MAE de validación y su menor coste frente a
 las ventanas más largas; esta selección no modifica la conclusión de que HistGradientBoosting supera al Transformer en
 la evaluación de prueba disponible.
 
 En clasificación, HistGradientBoosting también proporciona el mejor compromiso global, con la mayor ROC-AUC, PR-AUC y
-F1. El Transformer mejora las métricas de los baselines lineales en la discriminación por ranking y en F1, pero no
-alcanzan un nivel que permita recomendar su uso operativo sin ajustar umbrales, costes de falsa alarma y tolerancia al
-fallo no detectado.
+F1. El Transformer mejora las métricas de los modelos lineales de referencia en la discriminación por ordenación y en
+F1, pero no alcanza un nivel que permita recomendar su uso operativo sin ajustar umbrales, costes de falsa alarma y
+tolerancia al fallo no detectado.
 
 \section{Impacto de la mejora del algoritmo}
 
 \subsection{Impacto sobre los proyectos}
 
 El flujo reproducible facilita comparar alertas y estimaciones de RUL en una partición temporal común. Sin embargo, las
-métricas disponibles no demuestran todavía una mejora del Transformer sobre los baselines ni validan su transferencia
-a una instalación industrial real.
+métricas disponibles no demuestran todavía una mejora del Transformer sobre los modelos de referencia ni validan su
+transferencia a una instalación industrial real.
 
 \subsection{Impacto sobre la productividad}
 
@@ -2222,44 +2251,130 @@ de sobreestimación observada aconseja no usar estas predicciones de forma autó
 
 \chapter{Conclusiones}
 
-\section{Logro de los objetivos}
+\section{Grado de consecución de los objetivos}
 
-Se ha desarrollado un flujo de clasificación y regresión temporal con datos horarios de telemetría, etiquetas derivadas
-de eventos y evaluación cronológica. El objetivo de estimar RUL se cumple como experimento reproducible, pero no como
-solución de precisión operativa: en la ejecución disponible, la MAE del Transformer supera a la de HistGradientBoosting
-y el $R^2$ del Transformer es negativo en todos los componentes.
+Se emplea un proceso que utiliza las mediciones horarias de las máquinas para responder dos preguntas: si un componente
+falla en los próximos siete días y cuántos días faltan hasta el siguiente fallo registrado. Se respeta el orden de las
+fechas: los datos más antiguos se utilizan para entrenar los modelos y los periodos posteriores para comprobarlos. Así,
+se distingue entre completar la implementación experimental y demostrar que los modelos son suficientemente fiables
+para utilizarlos en una fábrica.
 
-\section{Contribución principal al estado del arte}
+\subsection{Objetivos principales}
 
-La contribución es una comparación aplicada de modelos sobre un conjunto de mantenimiento predictivo sintético, con
-separación temporal, máscaras para etiquetas de RUL no observadas y métricas interpretables en días. No se propone ni
-evalúa una nueva arquitectura multitarea o de supervivencia; atribuir esas contribuciones excedería la implementación
-y la evidencia experimental de este trabajo.
+\begin{enumerate}
+  \item \textbf{Estimar los días hasta el siguiente fallo: se implementa la tarea, pero no se alcanza una precisión
+          suficiente para planificar intervenciones.} Se entrenan y comparan varios modelos. Con el modelo basado en
+        árboles HistGradientBoostingRegressor se obtiene el menor error absoluto medio (MAE), de 18.116 días: en
+        promedio, se registra una diferencia de unos 18 días respecto al valor observado. Al utilizar la red neuronal
+        Transformer, se obtiene un error absoluto medio de 19.359 días. Se obtiene un $R^2$ negativo en todos los
+        modelos; en esta prueba, esto significa que se obtienen peores resultados que al asignar siempre el mismo
+        valor promedio. Por tanto, no se recomienda utilizar estas estimaciones para decidir cuándo intervenir.
+  \item \textbf{Anticipar fallos en los siete días siguientes: se prueba el objetivo de forma experimental.} Se
+        utilizan 24 horas de historial. El mejor resultado general, al comparar por igual los cuatro tipos de
+        componente, se obtiene con el clasificador basado en árboles HistGradientBoostingClassifier. De cada 100 alertas
+        emitidas, unas 28 corresponden a un fallo dentro de los siete días siguientes; asimismo, se detectan alrededor
+        de 69 de cada 100 fallos registrados. Con la red neuronal Transformer se obtiene un equilibrio mejor que con los
+        modelos lineales de referencia, pero inferior al del modelo basado en árboles. Con los modelos lineales se
+        detectan más fallos, aunque también se emiten muchas alertas que no se confirman. Con el bosque aleatorio
+        (RandomForest) se dejan pasar la mayoría de los fallos. Aunque se obtienen señales útiles, las alertas pueden
+        ser incorrectas o pasar por alto fallos, por lo que no se recomienda utilizarlas sin supervisión.
+  \item \textbf{Comparar modelos: se cumple el objetivo.} Se comparan modelos estadísticos, modelos basados en árboles
+        y redes neuronales Transformer con las mismas fechas de entrenamiento y prueba. Con HistGradientBoosting se
+        obtienen buenos resultados en varias medidas de clasificación y el menor error absoluto medio. Al estimar
+        los días hasta el fallo, con LinearSVR, un modelo lineal de regresión, se obtiene el menor error en una medida
+        que penaliza especialmente las desviaciones grandes. No se identifica un modelo que destaque en todas las
+        comparaciones ni una mejora general que compense la mayor complejidad del Transformer.
+\end{enumerate}
+
+\subsection{Objetivos secundarios}
+
+\begin{enumerate}
+  \item \textbf{Explorar los datos: se cumple el objetivo.} Se revisan las mediciones de los sensores y los registros
+        de fallos, errores y mantenimiento. Se observa que los datos son simulados y que el comportamiento varía entre
+        componentes.
+  \item \textbf{Preparar variables útiles para los modelos: se cumple parcialmente.} Además de las mediciones, se
+        incorporan datos como la antigüedad y el modelo de cada máquina, así como el tiempo desde el último
+        mantenimiento o error. No se puede afirmar que estas variables, por sí solas, mejoren las predicciones.
+  \item \textbf{Documentar el proceso: se cumple el objetivo.} Se describen los pasos de preparación, entrenamiento y
+        evaluación, y se incluyen el cuaderno, el código y las instrucciones para repetir el trabajo.
+  \item \textbf{Estudiar el uso en producción: se cumple parcialmente.} Se analizan posibles aplicaciones y riesgos,
+        pero no se integra ningún modelo en un sistema industrial ni se miden posibles reducciones de costes, paradas o
+        intervenciones.
+  \item \textbf{Explicar los resultados y proponer mejoras: se cumple el objetivo.} Se interpretan los resultados y se
+        proponen pruebas con datos reales, comparaciones con métodos que aprovechan registros sin un fallo observado y
+        un análisis de los costes de alargar o acortar demasiado la vida estimada.
+\end{enumerate}
+
+\section{Aportaciones del trabajo}
+
+Como principal aportación, se presenta un proceso documentado para preparar los datos, definir qué se considera un
+fallo, calcular el tiempo hasta el siguiente fallo observado y comparar modelos. Para que la comparación sea justa,
+se evita incluir información que solo se conoce después de la predicción y se reservan fechas posteriores para la
+evaluación. También se comparan modelos convencionales con dos redes neuronales Transformer independientes: una para
+predecir fallos y otra para estimar el tiempo hasta ellos. Se prueban historiales de 24, 72 y 168 horas, y se
+seleccionan 24 horas porque proporcionan el menor error en el periodo de selección; por ello, no se demuestra que esa
+ventana sea mejor en una prueba independiente. No se presenta un algoritmo nuevo ni se valida una solución para uso
+industrial.
 
 \section{Seguimiento de la planificación y metodología}
 
-La metodología establece un conjunto de prueba temporal separado y estima imputación y escalado solo con entrenamiento.
-La selección de hiperparámetros de regresión se orienta a MAE de validación, y el análisis de incertidumbre usa residuos
-de validación, sin calibrar sobre prueba. Se calculan las métricas de intervalo, pero no representan cobertura conformal
-formal. En la ejecución guardada disponible, la ablación selecciona la ventana de 24 horas exclusivamente por su MAE de
-validación.
+Se separan los datos por fecha: el periodo más antiguo se utiliza para entrenar, el siguiente para elegir entre opciones
+y el último para comprobar los resultados. Los valores para completar datos incompletos y poner las mediciones en una
+escala comparable se calculan solo con el periodo de entrenamiento. La incertidumbre se estima a partir de los errores
+del periodo de selección, sin utilizar los datos de prueba. Los intervalos se consideran orientativos: como las ventanas
+comparten horas, no se puede asegurar que contengan el valor real con la frecuencia prevista. En la ejecución
+disponible, se selecciona la ventana de 24 horas porque presenta el menor error en el periodo de selección.
 
 \section{Limitaciones del trabajo}
 
-El conjunto es sintético, cubre un periodo limitado y contiene un número reducido de máquinas; no representa toda la
-variabilidad de una planta industrial. Las etiquetas de RUL dependen de fallos observados y la censura puede sesgar la
-población evaluable. Las ventanas horarias solapadas reducen la independencia efectiva de las observaciones, por lo que
-las métricas agregadas no sustituyen intervalos de confianza agrupados por máquina ni validación de origen rodante.
-Además, el rendimiento de RUL es débil según los $R^2$ negativos y la frecuente sobreestimación. La ablación de ventanas
-se limita a métricas de validación y no proporciona una evaluación de prueba independiente para cada contexto.
+El conjunto de datos se genera mediante simulación y abarca un año: se incluyen 100 máquinas y 876.100 registros
+horarios. Para estimar el tiempo hasta un fallo, se exigen al menos 24 horas de historial y un fallo posterior
+registrado en el mismo periodo de evaluación. Con estos requisitos, se obtienen ejemplos de regresión para 98 máquinas.
+Tras aplicar los filtros, se obtienen 609.857 instantes de predicción distintos (cada uno cierra un ejemplo basado en
+las 24 horas anteriores): 498.940 para entrenamiento, 55.179 para el periodo de selección y 55.738 para la prueba
+final. Se consideran válidos los instantes con una etiqueta para al menos uno de los cuatro componentes; un mismo
+instante puede utilizarse en varios modelos. Para la regresión con Transformer, se ajusta un modelo independiente por
+componente. Se limita el número de ejemplos de cada modelo a 60.000 para el entrenamiento y 15.000 para la selección.
+En conjunto, se utilizan 240.000 ejemplos de entrenamiento, 55.219 de selección y 70.825 de prueba, que corresponden
+a 55.738 instantes distintos.
+
+En algunos registros no se observa ningún fallo posterior antes de que termine el archivo. Como no se puede saber
+cuántos días faltan hasta un fallo que no llega a observarse, esos registros no se utilizan para entrenar ni evaluar
+la estimación del tiempo hasta el fallo. También se excluyen los casos en que el fallo de referencia pertenece a un
+periodo distinto al de la observación, para evitar el uso de información futura. Así, se dejan fuera máquinas o
+periodos sin fallos registrados y solo se describe una parte del comportamiento posible.
+
+En este análisis se calcula el tiempo hasta el siguiente fallo simulado; no se estima directamente la vida física que
+le queda a una pieza. Las señales y los fallos se generan artificialmente, por lo que no se garantiza que reflejen el
+desgaste de una fábrica real. Además, con el mantenimiento periódico o la sustitución de una pieza se puede cambiar
+su estado antes del siguiente fallo, pero ese cambio no se incorpora directamente al cálculo. Por ello, no se
+recomienda utilizar las estimaciones por sí solas para decidir cuándo aplazar una intervención. También se limita la
+interpretación por la variedad de máquinas y situaciones incluidas. Como las ventanas de historial se solapan, se
+comparten registros entre muchas predicciones, por lo que no se consideran observaciones totalmente independientes.
+Finalmente, se observan errores de regresión altos y frecuentes sobreestimaciones del tiempo restante. Para comparar
+las duraciones de historial, se utiliza el periodo de selección; no se comprueba cada una por separado en una prueba
+final independiente.
 
 \section{Líneas de trabajo futuro}
 
-Como trabajo futuro se propone repetir la ablación con varias semillas y particiones de origen rodante para medir la
-estabilidad de la selección de ventana; calibrar intervalos de predicción con métodos que respeten la dependencia
-temporal; y estudiar una pérdida asimétrica cuya razón de costes se acuerde con expertos de mantenimiento. También
-conviene comparar modelos de supervivencia que representen explícitamente la censura con la regresión actual y validar
-el sistema en datos reales antes de formular recomendaciones operativas.
+Como trabajo futuro se propone comprobar la estabilidad de los resultados con distintas inicializaciones de los modelos
+y con varios cortes cronológicos de entrenamiento y prueba. Se puede utilizar la detección de anomalías para anticipar
+fallos sin asumir que toda anomalía anuncia una avería. También se puede estudiar la regresión de supervivencia para
+estimar la probabilidad de que ocurra un fallo antes de distintos plazos y, a partir de ella, el tiempo restante.
+
+Para reducir el coste de las predicciones, se puede explorar la selección de variables y la reducción de
+dimensionalidad. Se puede estudiar la influencia de cada variable en la predicción y eliminar las que aporten poco.
+Por ejemplo, se puede aplicar \gls{PCA} para reducir la dimensionalidad de las señales de los sensores y entrenar modelos con
+menos variables. También se puede investigar la transferencia de aprendizaje entre componentes y máquinas similares,
+para aprovechar mejor los datos disponibles y mejorar la generalización de los modelos. Incluir \gls{SHAP} o \gls{LIME}
+para explicar las predicciones y ayudar a los responsables de mantenimiento a interpretar los resultados, y la
+integración de los modelos en un sistema de mantenimiento predictivo para evaluar su impacto en la planificación y la
+reducción de costes.
+
+Para mejorar la utilidad de las predicciones, se propone analizar los intervalos de incertidumbre y separar los errores
+que pueden retrasar una reparación de los que pueden provocar una intervención innecesaria, con costes acordados con
+especialistas en mantenimiento. Por último, se plantea validar la comparación de modelos con datos de máquinas reales
+antes de utilizar los resultados para orientar decisiones operativas.
 \newpage
 
 % 3. Mostrar los listados al final del documento
@@ -2275,5 +2390,60 @@ el sistema en datos reales antes de formular recomendaciones operativas.
 \addcontentsline{toc}{chapter}{Bibliografía}
 \bibliographystyle{plain} % Ordena las referencias por orden alfabético y las numera
 \bibliography{referencias} % El nombre de tu archivo .bib (sin extensión)
+
+\chapter*{Anexo}
+\addcontentsline{toc}{chapter}{Anexo}
+
+El código fuente y la memoria de este trabajo se encuentran disponibles en el repositorio público de GitHub:
+\url{https://github.com/rbuj-UOC/M2.978-TFM}. La carpeta \texttt{src} contiene el cuaderno de Jupyter que reproduce los
+resultados presentados en la memoria. La carpeta \texttt{doc} contiene la memoria en formato \LaTeX{}. La carpeta
+\texttt{img} contiene los gráficos generados por el cuaderno. La carpeta \texttt{fig} contiene el diagrama de gantt y el
+diagrama de entidad-relación. La carpeta \texttt{data} contiene los conjuntos de datos sintéticos utilizados para
+entrenar y evaluar los modelos, la carpeta se crea automáticamente al ejecutar el cuaderno, descargando los archivos
+necesarios.
+
+Para garantizar la reproducibilidad del proyecto, se han utilizado dos entornos virtuales: uno para el cuaderno de
+Jupyter y otro para la memoria del TFM. El entorno virtual del cuaderno de Jupyter se ha creado con conda, mientras que
+el entorno virtual de la memoria del TFM se ha creado con devcontainer de VS Code. No se ha utilizado devcontainer para
+el cuaderno de Jupyter, porque el contenedor de devcontainer habría reducido el rendimiento en macOS.
+
+El código se ha desarrollado en Python, y las dependencias del proyecto se han gestionado con conda y se en encuentran
+en el archivo environment.yml. Para ejecutar el cuaderno de Jupyter, se recomienda crear un entorno virtual con conda y
+dentro de VS Code, seleccionar el interprete de Python del entorno virtual en Jupyter. En macOS, se recomienda instalar
+Miniconda con Homebrew y aceptar los términos de servicio de Anaconda para poder instalar las dependencias del proyecto.
+El fragmento \ref{lst:install_miniconda} muestra los comandos para instalar Miniconda en macOS.
+
+\begin{listing}[H]
+  \centering
+  \begin{minted}[frame=lines, fontsize=\small]{text}
+brew install --cask miniconda
+conda init
+conda config --set auto_activate_base False
+source ~/.bash_profile
+conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main
+conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
+\end{minted}
+  \caption{Instalación de Miniconda en macOS}
+  \label{lst:install_miniconda}
+\end{listing}
+
+A continuación, se puede crear un entorno virtual con Python 3.10 y activarlo desde VS Code. Para ello, se debe abrir
+VS Code y ejecutar el comando \texttt{Python: Create Environment} desde la paleta de comandos (Cmd+Shift+P). En la
+ventana que aparece, se debe seleccionar \texttt{Conda} como tipo de entorno y \texttt{Python 3.10} como versión de
+Python. También se puede crear el entorno virtual desde la terminal con el siguiente comando:
+
+\begin{listing}[H]
+  \centering
+  \begin{minted}[frame=lines, fontsize=\small]{text}
+conda env create --prefix=./.conda --file=environment.yml
+\end{minted}
+  \caption{Creación del entorno virtual con las dependencias del proyecto}
+  \label{lst:create_conda_env}
+\end{listing}
+
+La memoria se ha redactado en \LaTeX{}, las dependencias se han gestionado en un contenedor base con Ubuntu 24.04,
+instalando los paquetes necesarios para compilar la memoria en PDF. Para abrir el proyecto en VS Code, se debe abrir la
+carpeta \texttt{doc} y abrirlo en el devcontainer de desarrollo. El contenedor se crea automáticamente, pero hay que
+tener en cuenta que Docker Desktop debe estar instalado y ejecutándose en el sistema.
 
 \end{document}

@@ -1,19 +1,28 @@
 # Trabajo Final de Máster
 
 En esta carpeta se encuentra el código fuente del Trabajo Final de Máster (TFM),
-tanto de la memoria como del código de los cuadernos de Jupyter.
+tanto de la memoria como el cuaderno de Jupyter. Como entorno de desarrollo se
+ha utilizado Visual Studio Code (VS Code). La carpeta `src` contiene el cuaderno
+de Jupyter, mientras que la carpeta `doc` contiene la memoria del TFM.
 
-El código se ha desarrollado en Python y se ha utilizado Visual Studio Code (VS
-Code) como entorno de desarrollo. Las dependencias del proyecto se han
-gestionado con conda y se han especificado en el archivo `environment.yml`. Se
-utiliza entorno virtual para aislar las dependencias del proyecto y evitar
-conflictos con otras librerías instaladas en el sistema.
+Para garantizar la reproducibilidad del proyecto, se han utilizado dos entornos
+virtuales: uno para el cuaderno de Jupyter y otro para la memoria del TFM. El
+entorno virtual del cuaderno de Jupyter se ha creado con conda, mientras que
+el entorno virtual de la memoria del TFM se ha creado con devcontainer de VS
+Code. No se ha utilizado devcontainer para el cuaderno de Jupyter, porque el
+contenedor habría reducido el rendimiento.
 
-La memoria se ha redactado en LaTeX y se ha compilado en PDF. Se ha utilizado el
-editor de Visual Studio Code (VS Code), las dependencias de LaTeX se han
-gestionado en un devcontainer de VS Code. Por lo que se necesita tener instalado
-Docker y VS Code con la extensión de devcontainers para poder compilar la
-memoria en PDF.
+El código se ha desarrollado en Python, y las dependencias del proyecto se han
+gestionado con conda y se en encuentran en el archivo `environment.yml`. Se
+utiliza el entorno virtual para aislar las dependencias del proyecto y evitar
+conflictos con otras librerías instaladas en el sistema. Para abrir el proyecto
+en VS Code, se debe abrir la carpeta `src` y seleccionar el entorno virtual
+creado con conda como intérprete de Python.
+
+La memoria se ha redactado en LaTeX, las dependencias de LaTeX se han gestionado
+en un contenedor base con Ubuntu 24.04, instalando las dependencias necesarias
+para compilar la memoria en PDF. Para abrir el proyecto en VS Code, se debe
+abrir la carpeta `doc` y reabrir la carpeta en el contenedor de devcontainer.
 
 ## Cuadernos de Jupyter
 

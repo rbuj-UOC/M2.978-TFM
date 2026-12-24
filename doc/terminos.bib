@@ -213,17 +213,17 @@
 
 @entry{especificidad,
   name        = {Especificidad},
-  description = {Proporción de instancias negativas que son correctamente identificadas por el modelo.}
+  description = {Proporción de instancias negativas reales identificadas correctamente como negativas por el modelo (verdaderos negativos frente al total de negativos reales, $VN/(VN+FP)$)}
 }
 
 @entry{exactitud,
   name        = {Exactitud},
-  description = {Proporción de predicciones correctas sobre el total de instancias.}
+  description = {Proporción de predicciones correctas (verdaderos positivos y verdaderos negativos) sobre el total de instancias evaluadas ($(VP+VN)/(VP+VN+FP+FN)$)}
 }
 
 @entry{exhaustividad,
   name        = {Exhaustividad},
-  description = {Proporción de instancias positivas que son correctamente identificadas por el modelo.}
+  description = {Proporción de instancias positivas reales identificadas correctamente como positivas por el modelo; también denominada sensibilidad o \emph{recall} ($VP/(VP+FN)$)}
 }
 
 @entry{i40,
@@ -236,9 +236,19 @@
   description = {Coeficiente kappa de Cohen, que mide la concordancia entre dos evaluadores más allá de lo que se esperaría por azar.}
 }
 
+@entry{LIME,
+  name        = {LIME},
+  description = {(Local Interpretable Model-agnostic Explanations) Método de inteligencia artificial explicable (XAI) que explica una predicción concreta de un modelo complejo ajustando localmente un modelo sencillo e interpretable (por ejemplo, una regresión lineal o un árbol pequeño) sobre muestras perturbadas alrededor de esa instancia. En mantenimiento predictivo, sirve para identificar de forma rápida qué variables explican una alerta puntual, aunque su estabilidad puede variar entre ejecuciones.}
+}
+
 @entry{ml,
   name        = {Aprendizaje automático},
   description = {Rama de la inteligencia artificial que se centra en el desarrollo de algoritmos que permiten a las máquinas aprender de los datos}
+}
+
+@entry{PCA,
+  name        = {Análisis de Componentes Principales},
+  description = {Técnica de reducción de dimensionalidad que transforma un conjunto de variables correlacionadas en un conjunto de variables no correlacionadas, llamadas componentes principales.}
 }
 
 @entry{PdM,
@@ -253,7 +263,7 @@
 
 @entry{precisión,
   name        = {Precisión},
-  description = {Proporción de predicciones correctas sobre el total de predicciones realizadas.}
+  description = {Proporción de predicciones positivas correctas (verdaderos positivos) sobre el total de instancias predichas como positivas (verdaderos positivos + falsos positivos).}
 }
 
 @entry{RedesNeuronales,
@@ -274,6 +284,11 @@
 @entry{RandomForest,
   name        = {Random Forest},
   description = {Método de aprendizaje automático que combina múltiples árboles de decisión para mejorar la precisión y reducir el sobreajuste.}
+}
+
+@entry{SHAP,
+  name        = {SHAP},
+  description = {(SHapley Additive exPlanations) Método de inteligencia artificial explicable (XAI) basado en los valores de Shapley de la teoría de juegos cooperativos que asigna a cada variable su contribución marginal respecto a una predicción base, manteniendo la propiedad aditiva. Permite análisis locales (una orden o alerta concreta) y globales (importancia agregada de variables en una flota de activos), lo que facilita auditorías y comparativas en mantenimiento predictivo.}
 }
 
 @entry{transformer,
